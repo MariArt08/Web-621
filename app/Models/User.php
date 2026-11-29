@@ -1,59 +1,33 @@
 <?php
 
-namespace Database\Seeders;
+namespace App\Models;
 
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
-class RolesPermisosSeeder extends Seeder
+class User extends Authenticatable
 {
-    public function run(): void
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
     {
-        // Permisos por módulo
-        $permisos = [
-            'fincas.gestionar',
-            'lotes.gestionar',
-            'secciones.gestionar',
-            'areas.gestionar',
-            'etapas.gestionar',
-            'unidades.gestionar',
-            'reportes.ver',
-            'usuarios.gestionar',
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
         ];
-
-        foreach ($permisos as $permiso) {
-            Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']);
-        }
-
-        // Roles
-        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        $supervisor = Role::firstOrCreate(['name' => 'supervisor', 'guard_name' => 'web']);
-        $tecnico = Role::firstOrCreate(['name' => 'tecnico', 'guard_name' => 'web']);
-        $consulta = Role::firstOrCreate(['name' => 'consulta', 'guard_name' => 'web']);
-
-        // Asignación de permisos
-        $admin->syncPermissions($permisos);
-
-        $supervisor->syncPermissions([
-            'fincas.gestionar',
-            'lotes.gestionar',
-            'secciones.gestionar',
-            'areas.gestionar',
-            'etapas.gestionar',
-            'unidades.gestionar',
-            'reportes.ver',
-        ]);
-
-        $tecnico->syncPermissions([
-            'secciones.gestionar',
-            'areas.gestionar',
-            'unidades.gestionar',
-            'reportes.ver',
-        ]);
-
-        $consulta->syncPermissions([
-            'reportes.ver',
-        ]);
     }
 }

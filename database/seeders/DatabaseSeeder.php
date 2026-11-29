@@ -14,9 +14,10 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      */
     public function run(): void
-{
-    $this->call([
-        RolesPermisosSeeder::class,
-    ]);
-}
+    {
+        $this->call([
+            RolesPermisosSeeder::class,
+            AdminSeeder::class,
+        ]);
+    }
 }
