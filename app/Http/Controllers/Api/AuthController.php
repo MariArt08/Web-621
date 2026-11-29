@@ -81,4 +81,45 @@ class AuthController extends Controller
             'mensaje' => 'Sesión cerrada correctamente',
         ]);
     }
+
+        public function refresh(Request $request)
+    {
+        $user = $request->user();
+        $request->user()->currentAccessToken()->delete();
+        $token = $user->createToken('api-token')->plainTextToken;
+
+        return response()->json([
+            'mensaje' => 'Token renovado correctamente',
+            'token' => $token,
+        ]);
+    }
+
+    public function cambiarPassword(Request $request)
+    {
+        $request->validate([
+            'password_actual' => ['required', 'string'],
+            'password_nuevo' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'password_actual.required' => 'La contraseña actual es obligatoria.',
+            'password_nuevo.required' => 'La nueva contraseña es obligatoria.',
+            'password_nuevo.min' => 'La nueva contraseña debe tener al menos 8 caracteres.',
+            'password_nuevo.confirmed' => 'La confirmación no coincide.',
+        ]);
+
+        $user = $request->user();
+
+        if (!Hash::check($request->password_actual, $user->password)) {
+            return response()->json([
+                'mensaje' => 'La contraseña actual es incorrecta',
+            ], 422);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->password_nuevo),
+        ]);
+
+        return response()->json([
+            'mensaje' => 'Contraseña actualizada correctamente',
+        ]);
+    }
 }
