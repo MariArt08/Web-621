@@ -1,0 +1,6 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:8000/api
+  - name: token
+    value: 3|7TJfViKGFSrvoQ7oOVsBF0QYFK3Wftc8StYfEHbG0feb73e9
