@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\Route;
 // Rutas públicas
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
 });
 
 // Rutas protegidas (requieren token)
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Auth
     Route::prefix('auth')->group(function () {
