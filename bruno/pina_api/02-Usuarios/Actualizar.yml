@@ -1,11 +1,11 @@
 info:
-  name: CambiarPassword
+  name: Actualizar
   type: http
-  seq: 2
+  seq: 4
 
 http:
-  method: POST
-  url: "{{baseUrl}}/auth/cambiar-password"
+  method: PUT
+  url: "{{baseUrl}}/usuarios/2"
   headers:
     - name: Accept
       value: application/json
@@ -15,9 +15,7 @@ http:
     type: json
     data: |-
       {
-        "password_actual": "admin1234",
-        "password_nuevo": "admin5678",
-        "password_nuevo_confirmation": "admin5678"
+        "name": "Supervisor Editado"
       }
   auth: inherit
 

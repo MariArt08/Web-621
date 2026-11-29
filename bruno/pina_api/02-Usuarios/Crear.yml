@@ -1,0 +1,31 @@
+info:
+  name: Crear
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/usuarios"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{token}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Supervisor Prueba",
+        "email": "supervisor@pinaapi.com",
+        "password": "superv1234",
+        "password_confirmation": "superv1234",
+        "rol": "supervisor"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
