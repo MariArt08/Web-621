@@ -1,0 +1,24 @@
+info:
+  name: Crear lote en finca
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/fincas/1/lotes"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: '{ "codigo": "LOT-003", "nombre": "Lote Este", "area_total": 20 }'
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
