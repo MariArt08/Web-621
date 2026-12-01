@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesPermisosSeeder::class,
             AdminSeeder::class,
+            FincasLotesPermisosSeeder::class, // <- agrega esta línea
         ]);
     }
 }
