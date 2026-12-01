@@ -1,0 +1,24 @@
+info:
+  name: Actualizar finca
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/fincas/1"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: '{"nombre":"Finca Piña Dorada Norte","ubicacion":"San Carlos, Alajuela"}'
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

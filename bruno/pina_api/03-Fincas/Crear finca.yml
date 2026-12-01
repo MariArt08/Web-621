@@ -1,0 +1,31 @@
+info:
+  name: Crear finca
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/fincas"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Finca Piña Dorada",
+        "codigo": "FIN-002",
+        "ubicacion": "Los Chiles, Alajuela",
+        "area_total": 100,
+        "fecha_registro": "2026-12-01"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
