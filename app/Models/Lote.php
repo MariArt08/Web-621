@@ -26,6 +26,8 @@ class Lote extends Model
 
     public function secciones(): HasMany
     {
-        return $this->hasMany(Seccion::class);
+        // La clase Seccion la crea Naraly
+        // para que no marque error mientras su rama no esté integrada.
+        return $this->hasMany('App\\Models\\Seccion');
     }
 }
