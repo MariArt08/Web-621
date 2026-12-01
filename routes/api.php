@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FincaController;
+use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +31,29 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::put('/{usuario}', [UsuarioController::class, 'update']);
         Route::patch('/{usuario}/rol', [UsuarioController::class, 'cambiarRol']);
         Route::delete('/{usuario}', [UsuarioController::class, 'destroy']);
+    });
+
+    // Fincas (RF-01)
+    Route::middleware('permission:fincas.gestionar')->prefix('fincas')->group(function () {
+        Route::get('/', [FincaController::class, 'index']);
+        Route::post('/', [FincaController::class, 'store']);
+        Route::get('/{id}', [FincaController::class, 'show']);
+        Route::put('/{id}', [FincaController::class, 'update']);
+        Route::delete('/{id}', [FincaController::class, 'destroy']);
+    });
+
+    // Lotes (RF-02)
+    Route::middleware('permission:lotes.gestionar')->group(function () {
+        Route::get('fincas/{id}/lotes', [LoteController::class, 'porFinca']);
+        Route::post('fincas/{id}/lotes', [LoteController::class, 'storePorFinca']);
+
+        Route::prefix('lotes')->group(function () {
+            Route::get('/', [LoteController::class, 'index']);
+            Route::get('/{id}', [LoteController::class, 'show']);
+            Route::put('/{id}', [LoteController::class, 'update']);
+            Route::delete('/{id}', [LoteController::class, 'destroy']);
+            Route::get('/{id}/secciones', [LoteController::class, 'secciones']);
+        });
     });
 
 });
