@@ -8,6 +8,7 @@ use App\Http\Requests\Secciones\UpdateSeccionRequest;
 use App\Models\Seccion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SeccionController extends Controller
 {
@@ -15,30 +16,36 @@ class SeccionController extends Controller
     {
         $query = Seccion::with(['lote.finca', 'areas']);
 
-        if ($request->has('condicion')) {
-            $condicion = $request->input('condicion');
-            $campo = 'area_' . $condicion;
+        if ($request->filled('condicion')) {
+            $permitidas = ['sembrada', 'preparada', 'sin_preparar', 'disponible'];
 
-            $query->whereHas('areas', function ($q) use ($campo) {
-                $q->where($campo, '>', 0);
-            });
+            if (!in_array($request->condicion, $permitidas, true)) {
+                return response()->json([
+                    'message' => 'Condición inválida. Valores permitidos: ' . implode(', ', $permitidas),
+                ], 422);
+            }
+
+            $campo = 'area_' . $request->condicion;
+            $query->whereHas('areas', fn ($q) => $q->where($campo, '>', 0));
         }
 
-        $secciones = $query->paginate(15);
-
-        return response()->json($secciones);
+        return response()->json($query->paginate(15));
     }
 
     public function store(StoreSeccionRequest $request): JsonResponse
     {
-        $seccion = Seccion::create($request->validated());
+        $seccion = DB::transaction(function () use ($request) {
+            $seccion = Seccion::create($request->validated());
 
-        $seccion->areas()->create([
-            'area_sin_preparar' => 0,
-            'area_preparada' => 0,
-            'area_sembrada' => 0,
-            'area_disponible' => 0,
-        ]);
+            $seccion->areas()->create([
+                'area_sin_preparar' => 0,
+                'area_preparada' => 0,
+                'area_sembrada' => 0,
+                'area_disponible' => 0,
+            ]);
+
+            return $seccion;
+        });
 
         return response()->json($seccion->load('areas'), 201);
     }
