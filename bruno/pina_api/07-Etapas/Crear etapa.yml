@@ -1,0 +1,24 @@
+info:
+  name: Crear etapa
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/etapas-productivas"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: '{"nombre": "Prueba", "descripcion": "Etapa de prueba", "orden": 10}'
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
