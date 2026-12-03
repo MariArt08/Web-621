@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FincaController;
 use App\Http\Controllers\Api\LoteController;
 use App\Http\Controllers\Api\UsuarioController;
+use App\Http\Controllers\Api\SeccionController;
+use App\Http\Controllers\Api\AreaController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas
@@ -54,6 +56,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
             Route::delete('/{id}', [LoteController::class, 'destroy']);
             Route::get('/{id}/secciones', [LoteController::class, 'secciones']);
         });
+    });
+
+    // Secciones (RF-03) y Áreas (RF-04) - Integrante 3
+    Route::middleware('permission:secciones.gestionar')->group(function () {
+        Route::apiResource('secciones', SeccionController::class);
+        Route::get('secciones/{seccion}/areas', [AreaController::class, 'show']);
+        Route::patch('secciones/{seccion}/areas', [AreaController::class, 'update']);
     });
 
 });
