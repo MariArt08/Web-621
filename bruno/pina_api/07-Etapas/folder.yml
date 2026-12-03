@@ -1,0 +1,7 @@
+info:
+  name: 07-Etapas
+  type: folder
+  seq: 5
+
+request:
+  auth: inherit

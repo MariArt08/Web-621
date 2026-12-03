@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EtapaProductivaController;
 use App\Http\Controllers\Api\FincaController;
 use App\Http\Controllers\Api\LoteController;
-use App\Http\Controllers\Api\UsuarioController;
 use App\Http\Controllers\Api\SeccionController;
-use App\Http\Controllers\Api\AreaController;
+use App\Http\Controllers\Api\UnidadProductivaController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas
@@ -69,4 +71,20 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::patch('secciones/{seccion}/areas', [AreaController::class, 'update']);
     });
 
+    // Etapas productivas (RF-05) - Integrante 4
+    Route::middleware('permission:etapas.gestionar')->prefix('etapas-productivas')->group(function () {
+        Route::get('/', [EtapaProductivaController::class, 'index']);
+        Route::post('/', [EtapaProductivaController::class, 'store']);
+        Route::put('/{id}', [EtapaProductivaController::class, 'update']);
+        Route::get('/{id}/secciones', [EtapaProductivaController::class, 'secciones']);
+    });
+
+    // Unidades productivas (RF-05) - Integrante 4
+    Route::middleware('permission:unidades.gestionar')->prefix('unidades-productivas')->group(function () {
+        Route::post('/', [UnidadProductivaController::class, 'store']);
+        Route::get('/{id}', [UnidadProductivaController::class, 'show']);
+        Route::patch('/{id}/etapa', [UnidadProductivaController::class, 'cambiarEtapa']);
+        Route::get('/{id}/historial', [UnidadProductivaController::class, 'historial']);
+        Route::get('/{id}/etapa-actual', [UnidadProductivaController::class, 'etapaActual']);
+    });
 });
