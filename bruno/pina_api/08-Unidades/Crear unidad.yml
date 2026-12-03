@@ -1,0 +1,24 @@
+info:
+  name: Crear unidad
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/unidades-productivas"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: '{"seccion_id": 1, "codigo": "U-001", "area_sembrada": 2.5, "fecha_siembra": "2026-12-03"}'
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
