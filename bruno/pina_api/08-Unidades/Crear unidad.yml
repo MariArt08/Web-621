@@ -11,7 +11,13 @@ http:
       value: application/json
   body:
     type: json
-    data: '{"seccion_id": 1, "codigo": "U-001", "area_sembrada": 2.5, "fecha_siembra": "2026-12-03"}'
+    data: |-
+      {
+        "seccion_id": 1,
+        "codigo": "U-001",
+        "area_sembrada": 3,
+        "fecha_siembra": "2026-12-03"
+      }
   auth:
     type: bearer
     token: "{{token}}"
