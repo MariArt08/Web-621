@@ -51,4 +51,76 @@ class ReporteController extends Controller
     {
         return response()->json(['message' => "$entidad no encontrada."], 404);
     }
+
+
+
+    public function resumenFinca(int $id): JsonResponse
+    {
+        $finca = DB::table('fincas')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$finca) {
+            return $this->noEncontrado('Finca');
+        }
+
+        $data = Cache::remember("reportes:finca:$id:resumen", self::TTL, function () use ($finca, $id) {
+            $conteos = DB::table('lotes as l')
+                ->leftJoin('secciones as s', function ($j) {
+                    $j->on('s.lote_id', '=', 'l.id')->whereNull('s.deleted_at');
+                })
+                ->leftJoin('unidades_productivas as u', function ($j) {
+                    $j->on('u.seccion_id', '=', 's.id')->whereNull('u.deleted_at');
+                })
+                ->where('l.finca_id', $id)
+                ->whereNull('l.deleted_at')
+                ->selectRaw('COUNT(DISTINCT l.id) as lotes,
+                             COUNT(DISTINCT s.id) as secciones,
+                             COUNT(DISTINCT u.id) as unidades')
+                ->first();
+
+            $areas = $this->baseAreas()
+                ->where('f.id', $id)
+                ->selectRaw($this->sumasAreas())
+                ->first();
+
+            $porEtapa = DB::table('historial_etapas as h')
+                ->join('etapas_productivas as e', 'e.id', '=', 'h.etapa_id')
+                ->join('unidades_productivas as u', 'u.id', '=', 'h.unidad_productiva_id')
+                ->join('secciones as s', 's.id', '=', 'u.seccion_id')
+                ->join('lotes as l', 'l.id', '=', 's.lote_id')
+                ->whereNull('h.fecha_fin')
+                ->whereNull('u.deleted_at')
+                ->whereNull('s.deleted_at')
+                ->where('l.finca_id', $id)
+                ->groupBy('e.id', 'e.nombre', 'e.orden')
+                ->orderBy('e.orden')
+                ->selectRaw('e.id, e.nombre, COUNT(u.id) as unidades, COALESCE(SUM(u.area_sembrada),0) as area_sembrada')
+                ->get()
+                ->map(fn ($r) => [
+                    'etapa_id'      => $r->id,
+                    'etapa'         => $r->nombre,
+                    'unidades'      => (int) $r->unidades,
+                    'area_sembrada' => $this->ha($r->area_sembrada),
+                ]);
+
+            return [
+                'finca' => [
+                    'id'         => $finca->id,
+                    'codigo'     => $finca->codigo,
+                    'nombre'     => $finca->nombre,
+                    'area_total' => $this->ha($finca->area_total),
+                ],
+                'totales' => [
+                    'lotes'     => (int) $conteos->lotes,
+                    'secciones' => (int) $conteos->secciones,
+                    'unidades'  => (int) $conteos->unidades,
+                ],
+                'areas_ha'  => $this->formatearAreas($areas),
+                'por_etapa' => $porEtapa,
+            ];
+        });
+
+        return response()->json(['data' => $data]);
+    }
+
+
+
 }
