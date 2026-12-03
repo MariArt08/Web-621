@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Api\ReporteController;
 use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EtapaProductivaController;
@@ -18,6 +18,24 @@ Route::prefix('auth')->group(function () {
 
 // Rutas protegidas (requieren token)
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+
+    Route::middleware(['throttle:reportes', 'permission:reportes.ver'])
+    ->prefix('reportes')
+    ->group(function () {
+        Route::get('fincas/{id}/resumen', [ReporteController::class, 'resumenFinca'])->whereNumber('id');
+        Route::get('areas-por-finca', [ReporteController::class, 'areasPorFinca']);
+        Route::get('areas-por-lote/{id}', [ReporteController::class, 'areasPorLote'])->whereNumber('id');
+        Route::get('areas-por-seccion/{id}', [ReporteController::class, 'areasPorSeccion'])->whereNumber('id');
+
+        Route::get('totales/preparadas', [ReporteController::class, 'totalPreparadas']);
+        Route::get('totales/sembradas', [ReporteController::class, 'totalSembradas']);
+        Route::get('totales/sin-preparar', [ReporteController::class, 'totalSinPreparar']);
+        Route::get('totales/disponibles', [ReporteController::class, 'totalDisponibles']);
+
+        Route::get('secciones-por-etapa', [ReporteController::class, 'seccionesPorEtapa']);
+        Route::get('produccion-por-etapa', [ReporteController::class, 'produccionPorEtapa']);
+    });
+
 
     // Auth
     Route::prefix('auth')->group(function () {
@@ -88,3 +106,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::get('/{id}/etapa-actual', [UnidadProductivaController::class, 'etapaActual']);
     });
 });
+
+
+
+
