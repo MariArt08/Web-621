@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\UsuarioController;
 use App\Http\Controllers\Api\SeccionController;
 use App\Http\Controllers\Api\AreaController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\EtapaProductivaController;
 
 // Rutas públicas
 Route::prefix('auth')->group(function () {
@@ -67,6 +68,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::middleware('permission:areas.gestionar')->group(function () {
         Route::get('secciones/{seccion}/areas', [AreaController::class, 'show']);
         Route::patch('secciones/{seccion}/areas', [AreaController::class, 'update']);
+    });
+
+    // Etapas productivas (RF-05) - Integrante 4
+    Route::middleware('permission:etapas.gestionar')->prefix('etapas-productivas')->group(function () {
+        Route::get('/', [EtapaProductivaController::class, 'index']);
+        Route::post('/', [EtapaProductivaController::class, 'store']);
+        Route::put('/{id}', [EtapaProductivaController::class, 'update']);
     });
 
 });
