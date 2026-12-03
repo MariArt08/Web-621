@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\SeccionController;
 use App\Http\Controllers\Api\AreaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\EtapaProductivaController;
+use App\Http\Controllers\Api\UnidadProductivaController;
 
 // Rutas públicas
 Route::prefix('auth')->group(function () {
@@ -77,4 +78,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::put('/{id}', [EtapaProductivaController::class, 'update']);
     });
 
+        // Unidades productivas (RF-05) - Integrante 4
+    Route::middleware('permission:unidades.gestionar')->prefix('unidades-productivas')->group(function () {
+        Route::post('/', [UnidadProductivaController::class, 'store']);
+        Route::get('/{id}', [UnidadProductivaController::class, 'show']);
+    });
 });
