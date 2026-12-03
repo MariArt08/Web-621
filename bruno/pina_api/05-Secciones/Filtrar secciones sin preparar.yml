@@ -1,0 +1,20 @@
+info:
+  name: Filtrar secciones sin preparar
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/secciones?condicion=sin_preparar"
+  params:
+    - name: condicion
+      value: sin_preparar
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

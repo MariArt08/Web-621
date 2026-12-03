@@ -1,0 +1,7 @@
+info:
+  name: 06-Areas
+  type: folder
+  seq: 5
+
+request:
+  auth: inherit
