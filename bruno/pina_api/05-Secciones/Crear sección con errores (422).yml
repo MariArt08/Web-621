@@ -1,0 +1,16 @@
+info:
+  name: Crear sección con errores (422)
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/secciones"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
