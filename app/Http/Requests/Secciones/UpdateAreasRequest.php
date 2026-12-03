@@ -24,13 +24,24 @@ class UpdateAreasRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
-            $seccion = $this->route('seccion');
-            $suma = $this->area_sin_preparar + $this->area_preparada + $this->area_sembrada + $this->area_disponible;
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
 
-            if ($seccion && $suma > $seccion->area_total) {
+            $seccion = $this->route('seccion');
+
+            $suma = round(
+                (float) $this->area_sin_preparar
+                + (float) $this->area_preparada
+                + (float) $this->area_sembrada
+                + (float) $this->area_disponible,
+                2
+            );
+
+            if ($seccion && $suma > (float) $seccion->area_total) {
                 $validator->errors()->add(
                     'areas',
-                    'La suma de las áreas (' . $suma . ') no puede superar el área total de la sección (' . $seccion->area_total . ').'
+                    "La suma de las áreas ({$suma}) no puede superar el área total de la sección ({$seccion->area_total})."
                 );
             }
         });
@@ -43,6 +54,7 @@ class UpdateAreasRequest extends FormRequest
             'area_preparada.required' => 'El área preparada es obligatoria.',
             'area_sembrada.required' => 'El área sembrada es obligatoria.',
             'area_disponible.required' => 'El área disponible es obligatoria.',
+            '*.numeric' => 'El valor debe ser un número.',
             '*.min' => 'Las áreas no pueden ser negativas.',
         ];
     }
