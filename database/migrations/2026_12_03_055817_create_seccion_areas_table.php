@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('seccion_areas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('seccion_id')->constrained('secciones')->unique();
+            $table->foreignId('seccion_id')->unique()->constrained('secciones');
             $table->decimal('area_sin_preparar', 10, 2)->default(0);
             $table->decimal('area_preparada', 10, 2)->default(0);
             $table->decimal('area_sembrada', 10, 2)->default(0);
