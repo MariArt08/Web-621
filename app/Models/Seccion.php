@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Seccion extends Model
 {
     use HasFactory, SoftDeletes;
+    protected $table = 'secciones';
 
     protected $fillable = [
         'lote_id',

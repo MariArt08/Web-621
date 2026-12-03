@@ -58,9 +58,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         });
     });
 
-    // Secciones (RF-03) y Áreas (RF-04) - Integrante 3
+    // Secciones (RF-03) - Integrante 3
     Route::middleware('permission:secciones.gestionar')->group(function () {
-        Route::apiResource('secciones', SeccionController::class);
+        Route::apiResource('secciones', SeccionController::class)->parameters(['secciones' => 'seccion']);
+    });
+
+    // Áreas (RF-04) - Integrante 3
+    Route::middleware('permission:areas.gestionar')->group(function () {
         Route::get('secciones/{seccion}/areas', [AreaController::class, 'show']);
         Route::patch('secciones/{seccion}/areas', [AreaController::class, 'update']);
     });
