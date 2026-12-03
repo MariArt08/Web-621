@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             RolesPermisosSeeder::class,
             AdminSeeder::class,
             FincasLotesPermisosSeeder::class,
+            EtapasProductivasSeeder::class
         ]);
     }
 }
