@@ -14,8 +14,7 @@ class UpdateSeccionRequest extends FormRequest
 
     public function rules(): array
     {
-        $seccion = $this->route('seccion');
-        $seccionId = is_object($seccion) ? $seccion->getKey() : $seccion;
+        $seccionId = $this->route('seccion'); // Obtiene el ID de la URL
 
         return [
             'lote_id' => ['sometimes', 'exists:lotes,id'],
