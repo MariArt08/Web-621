@@ -144,5 +144,44 @@ class ReporteController extends Controller
     }
 
 
+     public function areasPorSeccion(int $id): JsonResponse
+    {
+        $seccion = DB::table('secciones')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$seccion) {
+            return $this->noEncontrado('Sección');
+        }
+
+        $a = DB::table('seccion_areas')->where('seccion_id', $id)->first();
+
+        $sembrada    = $this->ha($a->area_sembrada ?? 0);
+        $preparada   = $this->ha($a->area_preparada ?? 0);
+        $sinPreparar = $this->ha($a->area_sin_preparar ?? 0);
+        $disponible  = $this->ha($a->area_disponible ?? 0);
+        $asignada    = $sembrada + $preparada + $sinPreparar + $disponible;
+
+        return response()->json(['data' => [
+            'seccion' => [
+                'id'         => $seccion->id,
+                'codigo'     => $seccion->codigo,
+                'nombre'     => $seccion->nombre,
+                'area_total' => $this->ha($seccion->area_total),
+            ],
+            'areas_ha' => [
+                'sembrada'     => $sembrada,
+                'preparada'    => $preparada,
+                'sin_preparar' => $sinPreparar,
+                'disponible'   => $disponible,
+            ],
+            'area_asignada_ha'    => $this->ha($asignada),
+            'area_no_asignada_ha' => $this->ha((float) $seccion->area_total - $asignada),
+        ]]);
+    }
+
+
+    
+
+
+
+
 
 }
