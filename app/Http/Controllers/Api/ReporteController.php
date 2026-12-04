@@ -121,6 +121,28 @@ class ReporteController extends Controller
         return response()->json(['data' => $data]);
     }
 
+      public function areasPorFinca(): JsonResponse
+    {
+        $data = Cache::remember('reportes:areas-por-finca', self::TTL, function () {
+            return DB::table('fincas as f')
+                ->leftJoin('lotes as l', function ($j) {
+                    $j->on('l.finca_id', '=', 'f.id')->whereNull('l.deleted_at');
+                })
+                ->leftJoin('secciones as s', function ($j) {
+                    $j->on('s.lote_id', '=', 'l.id')->whereNull('s.deleted_at');
+                })
+                ->leftJoin('seccion_areas as sa', 'sa.seccion_id', '=', 's.id')
+                ->whereNull('f.deleted_at')
+                ->groupBy('f.id', 'f.nombre')
+                ->orderBy('f.nombre')
+                ->selectRaw('f.id, f.nombre, ' . $this->sumasAreas())
+                ->get()
+                ->map(fn ($r) => ['finca_id' => $r->id, 'finca' => $r->nombre] + $this->formatearAreas($r));
+        });
+
+        return response()->json(['data' => $data]);
+    }
+
 
 
 }
