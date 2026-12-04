@@ -178,10 +178,25 @@ class ReporteController extends Controller
     }
 
 
-    
+     private function total(string $columna, string $clave): JsonResponse
+    {
+        $total = Cache::remember("reportes:totales:$clave", self::TTL, function () use ($columna) {
+            return $this->baseAreas()->sum("sa.$columna");
+        });
+
+        return response()->json(['data' => [
+            'condicion' => $clave,
+            'total_ha'  => $this->ha($total),
+        ]]);
+    }
+
+    public function totalPreparadas(): JsonResponse  { return $this->total('area_preparada', 'preparadas'); }
+    public function totalSembradas(): JsonResponse   { return $this->total('area_sembrada', 'sembradas'); }
+    public function totalSinPreparar(): JsonResponse { return $this->total('area_sin_preparar', 'sin_preparar'); }
+    public function totalDisponibles(): JsonResponse { return $this->total('area_disponible', 'disponibles'); }
 
 
 
-
+/* ---------------- 6. Secciones por etapa ---------------- */
 
 }
