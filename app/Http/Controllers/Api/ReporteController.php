@@ -197,7 +197,6 @@ class ReporteController extends Controller
 
 
 
-/* ---------------- 6. Secciones por etapa ---------------- */
 
 
 public function seccionesPorEtapa(): JsonResponse
@@ -225,6 +224,29 @@ public function seccionesPorEtapa(): JsonResponse
         return response()->json(['data' => $data]);
     }
 
+     public function produccionPorEtapa(): JsonResponse
+    {
+        $data = Cache::remember('reportes:produccion-por-etapa', self::TTL, function () {
+            return DB::table('etapas_productivas as e')
+                ->leftJoin('historial_etapas as h', function ($j) {
+                    $j->on('h.etapa_id', '=', 'e.id')->whereNull('h.fecha_fin');
+                })
+                ->leftJoin('unidades_productivas as u', function ($j) {
+                    $j->on('u.id', '=', 'h.unidad_productiva_id')->whereNull('u.deleted_at');
+                })
+                ->groupBy('e.id', 'e.nombre', 'e.orden')
+                ->orderBy('e.orden')
+                ->selectRaw('e.id, e.nombre, COUNT(u.id) as unidades, COALESCE(SUM(u.area_sembrada), 0) as area_sembrada')
+                ->get()
+                ->map(fn ($r) => [
+                    'etapa_id'      => $r->id,
+                    'etapa'         => $r->nombre,
+                    'unidades'      => (int) $r->unidades,
+                    'area_sembrada' => $this->ha($r->area_sembrada),
+                ]);
+        });
 
-
+        return response()->json(['data' => $data]);
+    }
 }
+
