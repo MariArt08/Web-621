@@ -182,76 +182,149 @@ Archivos del entregable: `docs/ERD/` (imagen PNG y fuente editable).
 Versión en Mermaid (se renderiza directamente en GitHub):
 
 ```mermaid
-erDiagram
-    FINCAS ||--o{ LOTES : "tiene"
-    LOTES ||--o{ SECCIONES : "tiene"
-    SECCIONES ||--|| SECCION_AREAS : "distribucion de areas"
-    SECCIONES ||--o{ UNIDADES_PRODUCTIVAS : "contiene"
-    UNIDADES_PRODUCTIVAS ||--o{ HISTORIAL_ETAPAS : "registra"
-    ETAPAS_PRODUCTIVAS ||--o{ HISTORIAL_ETAPAS : "se aplica en"
+Table users {
+  id bigint [pk, increment]
+  name varchar
+  email varchar [unique]
+  email_verified_at timestamp
+  password varchar
+  remember_token varchar
+  created_at timestamp
+  updated_at timestamp
+}
 
-    FINCAS {
-        bigint id PK
-        string nombre
-        string codigo UK
-        string ubicacion
-        decimal area_total
-        boolean estado
-        date fecha_registro
-        timestamp deleted_at
-    }
-    LOTES {
-        bigint id PK
-        bigint finca_id FK
-        string codigo
-        string nombre
-        decimal area_total
-        boolean estado
-        timestamp deleted_at
-    }
-    SECCIONES {
-        bigint id PK
-        bigint lote_id FK
-        string codigo
-        string nombre
-        decimal area_total
-        string estado_utilizacion
-        date fecha_registro
-        timestamp deleted_at
-    }
-    SECCION_AREAS {
-        bigint id PK
-        bigint seccion_id FK "UNIQUE"
-        decimal area_sin_preparar
-        decimal area_preparada
-        decimal area_sembrada
-        decimal area_disponible
-    }
-    ETAPAS_PRODUCTIVAS {
-        bigint id PK
-        string nombre
-        text descripcion
-        int orden
-        boolean estado
-    }
-    UNIDADES_PRODUCTIVAS {
-        bigint id PK
-        bigint seccion_id FK
-        string codigo
-        decimal area_sembrada
-        date fecha_siembra
-        string estado
-        timestamp deleted_at
-    }
-    HISTORIAL_ETAPAS {
-        bigint id PK
-        bigint unidad_productiva_id FK
-        bigint etapa_id FK
-        date fecha_inicio
-        date fecha_fin
-        text observaciones
-        string estado
-    }
+Table personal_access_tokens {
+  id bigint [pk, increment]
+  tokenable_type varchar
+  tokenable_id bigint
+  name text
+  token varchar(64) [unique]
+  abilities text
+  last_used_at timestamp
+  expires_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table roles {
+  id bigint [pk, increment]
+  name varchar
+  guard_name varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table permissions {
+  id bigint [pk, increment]
+  name varchar
+  guard_name varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table model_has_roles {
+  role_id bigint [ref: > roles.id]
+  model_type varchar
+  model_id bigint
+}
+
+Table model_has_permissions {
+  permission_id bigint [ref: > permissions.id]
+  model_type varchar
+  model_id bigint
+}
+
+Table role_has_permissions {
+  permission_id bigint [ref: > permissions.id]
+  role_id bigint [ref: > roles.id]
+}
+
+Table fincas {
+  id bigint [pk, increment]
+  nombre varchar(150)
+  codigo varchar(50) [unique]
+  ubicacion varchar(255)
+  area_total decimal(10,2)
+  estado boolean [default: true]
+  fecha_registro date
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table lotes {
+  id bigint [pk, increment]
+  finca_id bigint [ref: > fincas.id]
+  codigo varchar(50)
+  nombre varchar(150)
+  area_total decimal(10,2)
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+
+  indexes {
+    (finca_id, codigo) [unique]
+  }
+}
+
+Table secciones {
+  id bigint [pk, increment]
+  lote_id bigint [ref: > lotes.id]
+  codigo varchar(50)
+  nombre varchar(150)
+  area_total decimal(10,2)
+  estado_utilizacion varchar(50)
+  fecha_registro date
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table seccion_areas {
+  id bigint [pk, increment]
+  seccion_id bigint [unique, ref: - secciones.id]
+  area_sin_preparar decimal(10,2) [default: 0]
+  area_preparada decimal(10,2) [default: 0]
+  area_sembrada decimal(10,2) [default: 0]
+  area_disponible decimal(10,2) [default: 0]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table etapas_productivas {
+  id bigint [pk, increment]
+  nombre varchar(100)
+  descripcion text
+  orden integer
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table unidades_productivas {
+  id bigint [pk, increment]
+  seccion_id bigint [ref: > secciones.id]
+  codigo varchar(50)
+  area_sembrada decimal(10,2)
+  fecha_siembra date
+  estado varchar(50) [default: 'activa']
+  created_at timestamp
+  updated_at timestamp
+  deleted_at timestamp
+}
+
+Table historial_etapas {
+  id bigint [pk, increment]
+  unidad_productiva_id bigint [ref: > unidades_productivas.id]
+  etapa_id bigint [ref: > etapas_productivas.id]
+  fecha_inicio date
+  fecha_fin date
+  observaciones text
+  estado varchar(50)
+  created_at timestamp
+  updated_at timestamp
+}
 ```
 
 Restricciones relevantes:
