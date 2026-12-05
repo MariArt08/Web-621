@@ -218,7 +218,8 @@ public function seccionesPorEtapa(): JsonResponse
                     'etapa'     => $r->nombre,
                     'secciones' => (int) $r->secciones,
                     'unidades'  => (int) $r->unidades,
-                ]);
+                ])
+                ->all();   
         });
 
         return response()->json(['data' => $data]);
@@ -243,7 +244,8 @@ public function seccionesPorEtapa(): JsonResponse
                     'etapa'         => $r->nombre,
                     'unidades'      => (int) $r->unidades,
                     'area_sembrada' => $this->ha($r->area_sembrada),
-                ]);
+                ])
+                ->all();
         });
 
         return response()->json(['data' => $data]);
