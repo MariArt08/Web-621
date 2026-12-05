@@ -6,7 +6,9 @@ info:
 http:
   method: POST
   url: "{{baseUrl}}/secciones"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{token}}"
 
 settings:
   encodeUrl: true
