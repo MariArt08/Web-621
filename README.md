@@ -33,7 +33,6 @@ Este README es el documento principal de entrega e incluye: código fuente, meca
 | 4 | _Fabricio Venegas_ | Etapas y Unidades Productivas | RF-05 | Documentación de endpoints |
 | 5 | Bárbara Garay | Reportes | RF-06 | Colección Bruno |
 
-> Completar los nombres de los integrantes 2, 3 y 4 antes de entregar.
 
 ---
 
