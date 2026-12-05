@@ -248,5 +248,50 @@ public function seccionesPorEtapa(): JsonResponse
 
         return response()->json(['data' => $data]);
     }
+
+
+
+    public function areasPorLote(int $id): JsonResponse
+    {
+        $lote = DB::table('lotes')->where('id', $id)->whereNull('deleted_at')->first();
+        if (!$lote) {
+            return $this->noEncontrado('Lote');
+        }
+
+        $secciones = DB::table('secciones as s')
+            ->leftJoin('seccion_areas as sa', 'sa.seccion_id', '=', 's.id')
+            ->where('s.lote_id', $id)
+            ->whereNull('s.deleted_at')
+            ->groupBy('s.id', 's.codigo', 's.nombre', 's.area_total')
+            ->orderBy('s.codigo')
+            ->selectRaw('s.id, s.codigo, s.nombre, s.area_total, ' . $this->sumasAreas())
+            ->get();
+
+        $totales = ['sembrada' => 0, 'preparada' => 0, 'sin_preparar' => 0, 'disponible' => 0];
+        $detalle = $secciones->map(function ($r) use (&$totales) {
+            foreach ($totales as $k => $v) {
+                $totales[$k] += (float) $r->$k;
+            }
+            return [
+                'seccion_id' => $r->id,
+                'codigo'     => $r->codigo,
+                'nombre'     => $r->nombre,
+                'area_total' => $this->ha($r->area_total),
+            ] + $this->formatearAreas($r);
+        });
+
+        return response()->json(['data' => [
+            'lote' => [
+                'id'         => $lote->id,
+                'codigo'     => $lote->codigo,
+                'nombre'     => $lote->nombre,
+                'area_total' => $this->ha($lote->area_total),
+            ],
+            'secciones'  => $detalle,
+            'totales_ha' => array_map(fn ($v) => $this->ha($v), $totales),
+        ]]);
+    }
+
+
 }
 
