@@ -182,149 +182,121 @@ Archivos del entregable: `docs/ERD/` (imagen PNG y fuente editable).
 Versión en Mermaid (se renderiza directamente en GitHub):
 
 ```mermaid
-Table users {
-  id bigint [pk, increment]
-  name varchar
-  email varchar [unique]
-  email_verified_at timestamp
-  password varchar
-  remember_token varchar
-  created_at timestamp
-  updated_at timestamp
-}
+erDiagram
+    users ||--o{ personal_access_tokens : "tokenable"
+    users ||--o{ model_has_roles : "tiene"
+    roles ||--o{ model_has_roles : "asignado"
+    roles ||--o{ role_has_permissions : "tiene"
+    permissions ||--o{ role_has_permissions : "incluido en"
+    permissions ||--o{ model_has_permissions : "asignado"
 
-Table personal_access_tokens {
-  id bigint [pk, increment]
-  tokenable_type varchar
-  tokenable_id bigint
-  name text
-  token varchar(64) [unique]
-  abilities text
-  last_used_at timestamp
-  expires_at timestamp
-  created_at timestamp
-  updated_at timestamp
-}
+    fincas ||--o{ lotes : "tiene"
+    lotes ||--o{ secciones : "tiene"
+    secciones ||--|| seccion_areas : "distribucion"
+    secciones ||--o{ unidades_productivas : "contiene"
+    unidades_productivas ||--o{ historial_etapas : "registra"
+    etapas_productivas ||--o{ historial_etapas : "se aplica en"
 
-Table roles {
-  id bigint [pk, increment]
-  name varchar
-  guard_name varchar
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table permissions {
-  id bigint [pk, increment]
-  name varchar
-  guard_name varchar
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table model_has_roles {
-  role_id bigint [ref: > roles.id]
-  model_type varchar
-  model_id bigint
-}
-
-Table model_has_permissions {
-  permission_id bigint [ref: > permissions.id]
-  model_type varchar
-  model_id bigint
-}
-
-Table role_has_permissions {
-  permission_id bigint [ref: > permissions.id]
-  role_id bigint [ref: > roles.id]
-}
-
-Table fincas {
-  id bigint [pk, increment]
-  nombre varchar(150)
-  codigo varchar(50) [unique]
-  ubicacion varchar(255)
-  area_total decimal(10,2)
-  estado boolean [default: true]
-  fecha_registro date
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-Table lotes {
-  id bigint [pk, increment]
-  finca_id bigint [ref: > fincas.id]
-  codigo varchar(50)
-  nombre varchar(150)
-  area_total decimal(10,2)
-  estado boolean [default: true]
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-
-  indexes {
-    (finca_id, codigo) [unique]
-  }
-}
-
-Table secciones {
-  id bigint [pk, increment]
-  lote_id bigint [ref: > lotes.id]
-  codigo varchar(50)
-  nombre varchar(150)
-  area_total decimal(10,2)
-  estado_utilizacion varchar(50)
-  fecha_registro date
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-Table seccion_areas {
-  id bigint [pk, increment]
-  seccion_id bigint [unique, ref: - secciones.id]
-  area_sin_preparar decimal(10,2) [default: 0]
-  area_preparada decimal(10,2) [default: 0]
-  area_sembrada decimal(10,2) [default: 0]
-  area_disponible decimal(10,2) [default: 0]
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table etapas_productivas {
-  id bigint [pk, increment]
-  nombre varchar(100)
-  descripcion text
-  orden integer
-  estado boolean [default: true]
-  created_at timestamp
-  updated_at timestamp
-}
-
-Table unidades_productivas {
-  id bigint [pk, increment]
-  seccion_id bigint [ref: > secciones.id]
-  codigo varchar(50)
-  area_sembrada decimal(10,2)
-  fecha_siembra date
-  estado varchar(50) [default: 'activa']
-  created_at timestamp
-  updated_at timestamp
-  deleted_at timestamp
-}
-
-Table historial_etapas {
-  id bigint [pk, increment]
-  unidad_productiva_id bigint [ref: > unidades_productivas.id]
-  etapa_id bigint [ref: > etapas_productivas.id]
-  fecha_inicio date
-  fecha_fin date
-  observaciones text
-  estado varchar(50)
-  created_at timestamp
-  updated_at timestamp
-}
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password
+        timestamp email_verified_at
+    }
+    personal_access_tokens {
+        bigint id PK
+        varchar tokenable_type
+        bigint tokenable_id
+        varchar token UK
+        timestamp expires_at
+    }
+    roles {
+        bigint id PK
+        varchar name
+        varchar guard_name
+    }
+    permissions {
+        bigint id PK
+        varchar name
+        varchar guard_name
+    }
+    model_has_roles {
+        bigint role_id FK
+        varchar model_type
+        bigint model_id
+    }
+    model_has_permissions {
+        bigint permission_id FK
+        varchar model_type
+        bigint model_id
+    }
+    role_has_permissions {
+        bigint permission_id FK
+        bigint role_id FK
+    }
+    fincas {
+        bigint id PK
+        varchar nombre
+        varchar codigo UK
+        varchar ubicacion
+        decimal area_total
+        boolean estado
+        date fecha_registro
+        timestamp deleted_at
+    }
+    lotes {
+        bigint id PK
+        bigint finca_id FK
+        varchar codigo
+        varchar nombre
+        decimal area_total
+        boolean estado
+        timestamp deleted_at
+    }
+    secciones {
+        bigint id PK
+        bigint lote_id FK
+        varchar codigo
+        varchar nombre
+        decimal area_total
+        varchar estado_utilizacion
+        date fecha_registro
+        timestamp deleted_at
+    }
+    seccion_areas {
+        bigint id PK
+        bigint seccion_id FK
+        decimal area_sin_preparar
+        decimal area_preparada
+        decimal area_sembrada
+        decimal area_disponible
+    }
+    etapas_productivas {
+        bigint id PK
+        varchar nombre
+        text descripcion
+        integer orden
+        boolean estado
+    }
+    unidades_productivas {
+        bigint id PK
+        bigint seccion_id FK
+        varchar codigo
+        decimal area_sembrada
+        date fecha_siembra
+        varchar estado
+        timestamp deleted_at
+    }
+    historial_etapas {
+        bigint id PK
+        bigint unidad_productiva_id FK
+        bigint etapa_id FK
+        date fecha_inicio
+        date fecha_fin
+        text observaciones
+        varchar estado
+    }
 ```
 
 Restricciones relevantes:
