@@ -19,7 +19,7 @@ Este README es el documento principal de entrega e incluye: código fuente, meca
 7. [Colección de Bruno](#7-colección-de-bruno)
 8. [Documento técnico: decisiones de diseño y reglas de negocio](#8-documento-técnico-decisiones-de-diseño-y-reglas-de-negocio)
 9. [Estructura del repositorio](#9-estructura-del-repositorio)
-10. [Flujo de trabajo Git](#10-flujo-de-trabajo-git)
+
 
 ---
 
