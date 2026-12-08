@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/reportes/secciones-por-etapa"
+  url: "{{baseUrl}}/reportes/produccion-por-etapa"
   auth:
     type: bearer
     token: "{{token}}"
